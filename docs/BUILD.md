@@ -8,7 +8,7 @@
 
 ## 当前版本
 
-版本名称 **1.0.5**，版本代码 **39**。应用包名 `com.kongye.calculator`。
+版本名称 **1.0.6**，版本代码 **40**。应用包名 `com.kongye.calculator`。
 
 - LaTeX 默认风格的数学字体，支持分数、根式、上下标、对数和可编辑虚线框。
 - 四个键盘分区，包含常用运算、科学函数、字母和经典函数模板。
@@ -41,7 +41,7 @@ APK 输出在 `app/build/outputs/apk/`。仓库不包含签名私钥；没有本
 - `tests/`：计算逻辑与浏览器回归。
 - `app/src/androidTest/`：在实际 WebView 中验证拖动、双指缩放、显隐、后台求解、工具栏与导航定位。
 
-当前 HTML 源文件可直接在浏览器中预览，运行时不依赖网络。历史记录、草稿和设置保存在设备本地，暂存结果仅在当前会话保留。
+当前 HTML 源文件可直接在浏览器中预览，运行时不依赖网络。历史记录和设置保存在设备本地，算式仅保留在当前会话中，暂存结果仅在当前会话保留。
 
 ## 验证
 
@@ -73,6 +73,17 @@ adb -s SERIAL shell am instrument -w com.kongye.calculator.test/com.kongye.calcu
 该测试会请求真实的 GitHub 版本及更新历史，并用本地测试记录验证搜索、翻页与空结果。若设备安装的是带更新功能的旧版本，GitHub 已发布更高版本，可加 `-e download true` 验证真实下载、进度、文件校验及安装 URI。此模式不会自动确认安装。
 
 已在索尼 A202SO 真机验证多函数绘图、独立显隐、拖动和双指缩放、代入值切换、五／六等分工具栏、明暗图标、历史大括号以及侧栏箭头位置。具体改动见 [更新日志](../CHANGELOG.md)。
+
+主题切换回归必须从实际的明暗桌面图标入口启动，不能只直接启动 `MainActivity`：
+
+```bat
+gradlew.bat :app:assembleRelease :app:assembleReleaseAndroidTest -PinstrumentationRunner=com.kongye.calculator.ThemeDeviceTest
+adb -s SERIAL install -r app/build/outputs/apk/release/app-release.apk
+adb -s SERIAL install -r app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+adb -s SERIAL shell am instrument -w com.kongye.calculator.test/com.kongye.calculator.ThemeDeviceTest
+```
+
+`LauncherActivity` 不显示界面，并通过 `relinquishTaskIdentity` 把任务交给 `MainActivity`，避免停用旧图标别名时系统关闭当前计算页。测试覆盖两个入口、连续 17 次切换、当前算式保留、单一对应图标、回桌面再打开及冷启动。
 
 ## 第三方组件
 

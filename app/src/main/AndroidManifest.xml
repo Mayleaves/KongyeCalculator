@@ -6,10 +6,11 @@
         <activity android:name=".ClassicActivity" android:exported="false" android:windowSoftInputMode="stateAlwaysHidden" android:configChanges="orientation|screenSize|keyboardHidden"/>
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateAlwaysHidden" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
         </activity>
-        <activity-alias android:name=".LauncherLight" android:targetActivity=".MainActivity" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher_light" android:label="空叶计算器">
+        <activity android:name=".LauncherActivity" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:noHistory="true" android:relinquishTaskIdentity="true"/>
+        <activity-alias android:name=".LauncherLight" android:targetActivity=".LauncherActivity" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher_light" android:label="空叶计算器">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity-alias>
-        <activity-alias android:name=".LauncherDark" android:targetActivity=".MainActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_dark" android:label="空叶计算器">
+        <activity-alias android:name=".LauncherDark" android:targetActivity=".LauncherActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_dark" android:label="空叶计算器">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity-alias>
     </application>
