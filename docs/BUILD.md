@@ -8,7 +8,7 @@
 
 ## 当前版本
 
-版本名称 **1.0.6**，版本代码 **40**。应用包名 `com.kongye.calculator`。
+版本名称 **1.0.9**，版本代码 **43**。应用包名 `com.kongye.calculator`。
 
 - LaTeX 默认风格的数学字体，支持分数、根式、上下标、对数和可编辑虚线框。
 - 四个键盘分区，包含常用运算、科学函数、字母和经典函数模板。
@@ -83,7 +83,11 @@ adb -s SERIAL install -r app/build/outputs/apk/androidTest/release/app-release-a
 adb -s SERIAL shell am instrument -w com.kongye.calculator.test/com.kongye.calculator.ThemeDeviceTest
 ```
 
-`LauncherActivity` 不显示界面，并通过 `relinquishTaskIdentity` 把任务交给 `MainActivity`，避免停用旧图标别名时系统关闭当前计算页。测试覆盖两个入口、连续 17 次切换、当前算式保留、单一对应图标、回桌面再打开及冷启动。
+桌面图标恢复为应用退到后台后自动跟随主题，不再等待熄屏。`CalculatorApplication` 持久保存最后一次主题请求，全部 Activity 停止且不是配置变化时安排 1.5 秒后的同步；期间重新进入应用会取消同步。界面、开屏和任务图标立即切换，桌面入口仅在后台更新。Android 13 及以上使用原子批量更新，旧系统先启用目标入口再停用旧入口。
+
+移除熄屏广播监听及其短时唤醒锁权限。此变更按用户要求恢复同步时机，不表示已消除部分桌面的图标重排动画。
+
+回归覆盖两个桌面入口、18 次前台切换、即时任务图标、快速重入取消、后台同步最后一次主题、只保留一个入口，以及算式保留和重新进入。返回键专项测试使用 `-e returnOnly true`。
 
 ## 第三方组件
 

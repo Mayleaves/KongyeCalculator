@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 空叶计算器 1.0.6 -->
+<!-- 空叶计算器 1.0.9 -->
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -15,7 +15,7 @@ try {
  root.dataset.theme=(nativeTheme||stored?.theme)==='dark'?'dark':'light';
 } catch (_) {}
 </script>
-<title>空叶计算器 · 1.0.6</title>
+<title>空叶计算器 · 1.0.9</title>
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:,">
 <style>
 /* 浅色「水墨极简」与深色「暗曜墨白」。 */
@@ -2045,122 +2045,48 @@ input[type="checkbox"] {
 .kin-actions svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media(max-width:350px) { .kin-page { padding-inline: 10px; } .kin-controls { gap: 5px; } .kin-option select { font-size: 12px; padding-inline: 2px; } }
 
+/* 开屏只描画图标中央的叶片。 */
+.brand-splash {
+  position:absolute; inset:0; z-index:100;
+  background:var(--card);
+  transition:opacity 160ms ease;
+}
+.brand-splash.is-hidden { opacity:0; pointer-events:none; }
+#skip-brand-splash {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; width:100%; height:100%;
+}
+#brand-icon { width:124px; height:124px; }
+#brand-icon svg { width:100%; height:100%; }
+#brand-icon:empty + .brand-name { visibility:hidden; }
+.brand-splash .brand-name {
+  font:500 22px/1.4 var(--ui-font);
+  letter-spacing:.08em; padding-left:.08em;
+}
+@keyframes traceLeaf {
+  from { stroke-dashoffset:var(--length); }
+  to { stroke-dashoffset:0; }
+}
+#brand-icon .anim-stroke path {
+  --length:200;
+  stroke-dasharray:var(--length);
+  animation:traceLeaf 740ms cubic-bezier(.33,.67,.67,1) 160ms both;
+}
+#brand-icon .anim-stroke path:last-child {
+  --length:57;
+  animation-delay:530ms;
+  animation-duration:480ms;
+}
+@media (prefers-reduced-motion:reduce) {
+  .brand-splash { transition:none; }
+  #brand-icon .anim-stroke path { animation:none; }
+}
 
-  @keyframes axisDrawX {
-    0% { transform: scaleX(0); opacity: 0; }
-    30% { opacity: 1; }
-    100% { transform: scaleX(1); opacity: 0.55; }
-  }
-  @keyframes axisDrawY {
-    0% { transform: scaleY(0); opacity: 0; }
-    30% { opacity: 1; }
-    100% { transform: scaleY(1); opacity: 0.55; }
-  }
-  @keyframes squirclePop {
-    0% { transform: scale(0.76); opacity: 0; }
-    65% { transform: scale(1.02); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  @keyframes leafUnfold {
-    0% { clip-path: inset(100% 100% 0% 0% round 24px); opacity: 0; }
-    100% { clip-path: inset(0% 0% 0% 0% round 0px); opacity: 1; }
-  }
-  @keyframes strokeTrace {
-    0% { stroke-dashoffset: 620; opacity: 0.2; }
-    100% { stroke-dashoffset: 0; opacity: 1; }
-  }
-  @keyframes stampSnap {
-    0% { transform: scale(0.4) translate(8px, 8px); opacity: 0; }
-    70% { transform: scale(1.06) translate(0, 0); opacity: 1; }
-    100% { transform: scale(1) translate(0, 0); opacity: 1; }
-  }
-  @keyframes titleReveal {
-    0% { transform: translateY(10px); opacity: 0; letter-spacing: 0.28em; }
-    100% { transform: translateY(0); opacity: 1; letter-spacing: 0.12em; }
-  }
-  @keyframes subReveal {
-    0% { transform: translateY(6px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-  @keyframes progressSweep {
-    0% { transform: scaleX(0); }
-    100% { transform: scaleX(1); }
-  }
-
-  /* 驱动动画速率控制变量 --spd */
-  .splash-stage { --spd: 1; }
-  .splash-stage[data-speed="slow"] { --spd: 2.6; }
-
-  .splash-playing .anim-axis-x {
-    transform-origin: center;
-    animation: axisDrawX calc(0.55s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .splash-playing .anim-axis-y {
-    transform-origin: center;
-    animation: axisDrawY calc(0.55s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .splash-playing .anim-squircle {
-    transform-origin: center;
-    opacity: 0;
-    animation: squirclePop calc(0.58s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.14s * var(--spd)) forwards;
-  }
-  .splash-playing .anim-leaf {
-    opacity: 0;
-    animation: leafUnfold calc(0.62s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.32s * var(--spd)) forwards;
-  }
-  .splash-playing .anim-stroke {
-    stroke-dasharray: 620;
-    stroke-dashoffset: 620;
-    animation: strokeTrace calc(0.75s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.28s * var(--spd)) forwards;
-  }
-  .splash-playing .anim-stamp {
-    transform-origin: 184px 184px;
-    opacity: 0;
-    animation: stampSnap calc(0.45s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.68s * var(--spd)) forwards;
-  }
-  .splash-playing .anim-title {
-    opacity: 0;
-    animation: titleReveal calc(0.55s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.78s * var(--spd)) forwards;
-  }
-  .splash-playing .anim-sub {
-    opacity: 0;
-    animation: subReveal calc(0.5s * var(--spd)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.95s * var(--spd)) forwards;
-  }
-  .splash-playing .anim-bar {
-    transform-origin: left center;
-    transform: scaleX(0);
-    animation: progressSweep calc(1.65s * var(--spd)) cubic-bezier(0.4, 0, 0.2, 1) calc(0.15s * var(--spd)) forwards;
-  }
-
-  /* 开屏离场过渡：破屏入算 */
-  .splash-overlay {
-    transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .splash-overlay.is-hidden {
-    opacity: 0;
-    transform: translateY(-14px) scale(0.985);
-    pointer-events: none;
-  }
-
-
-.brand-splash { position:absolute;inset:0;z-index:100;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 24px 24px; }
-.brand-splash .skip-row {width:100%;text-align:right;}
-.brand-splash .skip {padding:6px 10px;border:1px solid var(--line);border-radius:99px;font-size:11px;color:var(--muted);}
-.brand-splash .brand-center {position:relative;display:flex;flex-direction:column;align-items:center;margin:auto;}
-.brand-splash .brand-icon {width:108px;height:108px;z-index:1;}
-.brand-splash svg {display:block;width:100%;height:100%;}
-.brand-splash .anim-axis-x {position:absolute;top:54px;width:192px;height:1px;background:var(--line-strong);}
-.brand-splash .anim-axis-y {position:absolute;top:-22px;width:1px;height:160px;background:var(--line-strong);}
-.brand-splash h2 {font:600 21px/1.4 var(--ui-font);margin:28px 0 6px;}
-.brand-splash p {font-size:11.5px;color:var(--muted);margin:0;letter-spacing:.08em;}
-.brand-splash .brand-bottom {display:grid;justify-items:center;gap:12px;font-size:10px;letter-spacing:.15em;color:var(--muted);}
-.brand-splash .brand-progress {width:96px;height:2px;background:var(--line);overflow:hidden;}
-.brand-splash .anim-bar {display:block;width:100%;height:100%;background:var(--selected);}
 :root[data-native="true"] body {display:block;padding:0;background:var(--card);}
 :root[data-native="true"] .phone-frame {width:100%;height:100%;max-width:none;padding:0;border:0;border-radius:0;background:var(--card);box-shadow:none;}
 :root[data-native="true"] .phone-frame::before,:root[data-native="true"] .phone-frame::after {display:none;}
 :root[data-native="true"] .phone-frame > .stage {height:100dvh;border-radius:0;}
-@media(prefers-reduced-motion:reduce) {.brand-splash *, .brand-splash svg * {animation:none!important;opacity:1!important;} .brand-splash {transition:none;} }
+
 
 </style>
 <style>
@@ -2637,6 +2563,14 @@ input[type="checkbox"] {
   vertical-align:-.12em;
   background:var(--selected);
 }
+/* Center on the Latin Modern math axis (0.25em above the baseline).
+   Scale around that center so line layout doesn't round a half-pixel descent. */
+.readout .expression .bracket-token + .cursor::after,
+.readout .expression .cursor:has(+ .bracket-token)::after {
+  height:.5em;
+  vertical-align:0;
+  transform:scaleY(2);
+}
 .readout :is(.expression,.group-row) > .expr-tpl[data-math="parameter"],
 .history-math .expr-tpl[data-math="parameter"] {
   display:inline-block;
@@ -2948,10 +2882,11 @@ input[type="checkbox"] {
 <div class="phone-frame">
 <main class="stage" id="stage" data-drawer="closed" aria-label="空叶计算器">
   
-<section id="brand-splash" class="brand-splash splash-overlay splash-stage" aria-label="空叶计算器启动中">
-  <div class="skip-row"><button class="skip" id="skip-brand-splash">跳过</button></div>
-  <div class="brand-center"><i class="anim-axis-x"></i><i class="anim-axis-y"></i><div class="brand-icon" id="brand-icon"></div><h2 class="anim-title">空叶计算器</h2><p class="anim-sub">极简科学计算 · 留白成算</p></div>
-  <div class="brand-bottom"><div class="brand-progress"><i class="anim-bar"></i></div><span>KONGYE · 1.0.6</span></div>
+<section id="brand-splash" class="brand-splash" aria-label="启动中">
+  <button id="skip-brand-splash" type="button" aria-label="空叶计算器，跳过启动动画">
+    <span id="brand-icon"></span>
+    <span class="brand-name">空叶计算器</span>
+  </button>
 </section>
 <aside class="drawer-layer" id="drawer" aria-label="设置" inert>
     <nav class="drawer-side-rail" id="drawer-rail" aria-label="侧边导航">
@@ -2963,7 +2898,7 @@ input[type="checkbox"] {
       <div class="drawer-header">
         <span class="drawer-logo" id="drawer-logo" aria-hidden="true"></span>
         <h2>空叶计算器</h2>
-        <span class="drawer-version">1.0.6</span>
+        <span class="drawer-version">1.0.9</span>
       </div>
       <nav class="drawer-menu" id="navigation" aria-label="工具"></nav>
     </section>
@@ -3578,7 +3513,8 @@ let cursor = 0;
 let formulaField = null;
 let undo = [], redo = [];
 let lastAnswer = saved.lastAnswer || '', previousAnswer = saved.previousAnswer || '', confirmed = false, clockTimer;
-let savedResults = []; // Temporary values belong to the current app session only. // Temporary values belong to the current app session only.
+let continuationTokens = null;
+let savedResults = []; // Session-only. Returning from the background keeps this WebView.
 let lastMode = saved.mode || 0;
 let workbenchMode = null; // null | 'var' | 'vec'
 let activeWorkbenchInput = null;
@@ -4783,6 +4719,7 @@ function drawExpression(savePreview = false) {
       }, 'token' + extraClass);
       if(token==='²'||token==='³')glyph.replaceChildren(element('sup','superscript-digit',token==='²'?'2':'3'));
       glyph.dataset.caretIndex=idx;
+      if (closingBrackets[token] || isClosingBracket(token)) glyph.classList.add('bracket-token');
       if (token === '×' || token === '⨯') {
         const cross=token==='⨯',art=formulaGraphic('times',cross?'math-cross':'math-punct');
         if(cross)art.setAttribute('viewBox','4 8 24 24');
@@ -5113,24 +5050,25 @@ function nativeCalculation(source, extra = {}) {
   catch { return {}; }
 }
 
-function evaluate(source, extra = {}, depth = 0) {
+function evaluate(source, extra = {}, depth = 0, details = false) {
   if(depth===0)calculationDeadline=performance.now()+calculationOptions.timeout*1000;
   checkCalculationDeadline();
   if(!calculationOptions.piFast&&source.includes('π')&&/^[\dπ.+*\/^()−×÷ -]+$/.test(source)&&source.length<200) {
     try{source=nerdamer(source.replaceAll('π','pi').replaceAll('−','-').replaceAll('×','*').replaceAll('÷','/')).simplify().text().replace(/\bpi\b/g,'π');}catch{}
   }
-  try { return evaluateWeb(source, extra, depth); }
+  try { return evaluateWeb(source, extra, depth, details); }
   catch (problem) {
     if(problem.message?.includes('超时'))throw problem;
     if (depth === 0) {
       const result = nativeCalculation(source, extra);
-      if (Number.isFinite(result.number)) return result.number;
+      if (Number.isFinite(result.number)) return details ? result : result.number;
     }
     throw problem;
   }
 }
 
-// BigInt keeps rational arithmetic exact in browsers without the Android bridge.
+// The readout uses bounded rational arithmetic. Sampling and numerical integration
+// keep the lightweight number-only path.
 function rational(top, bottom) {
   if (!bottom) return null;
   let a = top < 0n ? -top : top;
@@ -5147,7 +5085,9 @@ function rationalLiteral(text) {
   const [whole, fractional = ''] = mantissa.split('.');
   const scale = fractional.length - Number(exponent);
   if (Math.abs(scale) > 400) return null;
-  const coefficient = BigInt(whole + fractional);
+  const digits = whole + fractional;
+  if (digits.length > 1024) return null;
+  const coefficient = BigInt(digits);
   return scale < 0 ? rational(coefficient * 10n ** BigInt(-scale), 1n) :
     rational(coefficient, 10n ** BigInt(scale));
 }
@@ -5332,12 +5272,18 @@ function evaluateWeb(source, extra = {}, depth = 0, details = false) {
   }
 
   function relation() {
-    let val = sum();
-    if (take('>')) return integer(numeric(val) > numeric(sum()) ? 1 : 0);
-    if (take('>=') || take('⩾')) return integer(numeric(val) >= numeric(sum()) ? 1 : 0);
-    if (take('<')) return integer(numeric(val) < numeric(sum()) ? 1 : 0);
-    if (take('<=') || take('⩽')) return integer(numeric(val) <= numeric(sum()) ? 1 : 0);
-    return val;
+    const val = sum();
+    const op = peek();
+    if (!['>', '>=', '⩾', '<', '<=', '⩽'].includes(op)) return val;
+    pos++;
+    const right = sum();
+    const exact = details && val.exact && right.exact;
+    const a = exact ? val.exact.top * right.exact.bottom : numeric(val);
+    const b = exact ? right.exact.top * val.exact.bottom : numeric(right);
+    if (op === '>') return integer(a > b ? 1 : 0);
+    if (op === '<') return integer(a < b ? 1 : 0);
+    if (op === '>=' || op === '⩾') return integer(a >= b ? 1 : 0);
+    return integer(a <= b ? 1 : 0);
   }
 
   const result = relation();
@@ -5348,21 +5294,39 @@ function evaluateWeb(source, extra = {}, depth = 0, details = false) {
     const {top,bottom} = result.exact;
     const numerator = top.toString(), denominator = bottom.toString();
     if (bottom !== 1n && numerator.replace('-', '').length <= 12 && denominator.length <= 12) {
-      return {number, fraction:[numerator,denominator]};
+      return {number, exact:result.exact, fraction:[numerator,denominator]};
     }
   }
-  return {number};
+  return result;
 }
 
 function evaluateDisplayLine(line) {
-  const explicitFunction = /^y\s*=/.test(line);
-  if (explicitFunction) return evaluate(line.replace(/^y\s*=/, ''));
+  if (/^y\s*=/.test(line)) return evaluate(line.replace(/^y\s*=/, ''), {}, 0, true);
   const sides = line.split('=');
-  if (sides.length === 2 && !/[<>]$/.test(sides[0])) return evaluate(sides[0]) - evaluate(sides[1]);
-  return evaluate(line);
+  if (sides.length === 2 && !/[<>]$/.test(sides[0])) line = '(' + sides[0] + ')-(' + sides[1] + ')';
+  return evaluate(line, {}, 0, true);
 }
 
-function computeDisplayOutput() {
+function formatDisplayValue({number, exact}) {
+  const text = format(number);
+  if (exact?.bottom === 1n && calculationOptions.float !== 'scientific' && Math.abs(number) >= 1e12) {
+    // Keep compact powers of ten, but never round a distinct integer to one.
+    if (rationalLiteral(text)?.top !== exact.top) return String(exact.top);
+  }
+  return text;
+}
+
+// Put the actual operand into the editor so undo and history stay independent of Ans.
+function continuationOperand(value, text) {
+  if (!value.exact) return [...String(value.number)];
+  const {top, bottom} = value.exact;
+  const displayed = rationalLiteral(text);
+  if (displayed?.top === top && displayed.bottom === bottom) return [...text];
+  if (bottom === 1n) return [...String(top)];
+  return [{key:'a/b', fields:[String(top), String(bottom)]}];
+}
+
+function computeDisplayOutput(preview = false) {
   if (tokens.length === 1 && tokens[0]?.key === 'stats') {
     const fields = tokens[0].fields;
     const summary = (name,offset) => {
@@ -5431,14 +5395,27 @@ function computeDisplayOutput() {
   }
 
   const serialized = serializeTokens(tokens);
-  if (!serialized.trim()) return { text: '', symbolic: false };
-  const expressions = serialized.split('\n').filter(line => line.trim());
-  const lines = expressions.map(line => format(evaluateDisplayLine(line)));
+  // 预览只略过待输入的运算符，保留所有右括号和原始编辑位置。
+  let source = serialized;
+  if (preview && !/[\n=<>≥≤]/.test(serialized)) {
+    const operator = /^[+−×÷*\/-]$/;
+    if (operator.test(tokens.at(-1))) source = serialized.slice(0, -1);
+    else if (isClosingBracket(tokens[cursor]) && operator.test(tokens[cursor - 1])) {
+      source = serializeTokens(tokens.filter((_, index) => index !== cursor - 1));
+    }
+  }
+  const subtotal = source !== serialized;
+  if (!source.trim()) return { text: '', symbolic: false };
+  const expressions = source.split('\n').filter(line => line.trim());
+  const values = expressions.map(evaluateDisplayLine);
+  const lines = values.map(formatDisplayValue);
   const labels = expressions.map(line => {
     if (/^y\s*=/.test(line)) return 'y = ';
     return /(^|[^<>])=/.test(line) ? '左式 − 右式 = ' : '= ';
   });
-  return { text: lines.join('；'), last: lines[lines.length - 1], lines, labels, symbolic: false };
+  const last = lines.at(-1), value = values.at(-1);
+  return {text:lines.join('；'), last, lines, labels, source, subtotal, symbolic:false,
+    fraction:value.fraction, continuation:preview ? null : continuationOperand(value, last)};
 }
 
 function fractionResult(values) {
@@ -5649,18 +5626,22 @@ function drawAnswer(savePreview = false) {
   actions.hidden = actions.childElementCount === 0;
   let out = { text: '', symbolic: false };
   try {
-    out = computeDisplayOutput();
+    out = computeDisplayOutput(true);
   } catch (err) {}
   const exact = $('exact-answer');
   let fraction = '';
   exact.hidden = true;
   if (out.text && !out.symbolic) {
-    const source = serializeTokens(tokens).replace(/^y\s*=/, '');
+    const source = (out.source ?? serializeTokens(tokens)).replace(/^y\s*=/, '');
     if (!/[=\n]/.test(source) && /[\/÷]/.test(source)) {
-      const result = nativeCalculation(source);
-      if (result.fraction && format(result.number) === out.text) {
-        fraction = result.fraction.join('/');
-        exact.replaceChildren('= ', configuredFractionResult(result.fraction));
+      let parts = out.fraction;
+      if (!parts && nativeHost) {
+        const result = nativeCalculation(source);
+        if (result.fraction && format(result.number) === out.text) parts = result.fraction;
+      }
+      if (parts) {
+        fraction = parts.join('/');
+        exact.replaceChildren('= ', configuredFractionResult(parts));
         exact.hidden = false;
       }
     }
@@ -5669,12 +5650,12 @@ function drawAnswer(savePreview = false) {
     $('answer').replaceChildren(...out.lines.map((value,index) => element('span','group-result',out.labels[index] + displayResultNumber(value))));
   } else {
     $('answer').textContent = out.text ? (out.labels?.[0] || '= ') +
-      (out.symbolic ? out.text : angleResultText(out.text,serializeTokens(tokens))) : '';
+      (out.symbolic ? out.text : angleResultText(out.text,out.source ?? serializeTokens(tokens))) : '';
   }
   $('answer').classList.toggle('symbolic', out.symbolic);
   $('stash').hidden = !out.text || out.symbolic || out.vector;
   $('stash').dataset.value = out.last || out.text;
-  if (savePreview && recordCalculation(out.text, fraction)) retain();
+  if (savePreview && !out.subtotal && recordCalculation(out.text, fraction)) retain();
   return fraction;
 }
 
@@ -5831,7 +5812,9 @@ function press(key, savedResult = false) {
   }
   remember();
   if (confirmed) {
-    tokens = /^[+−×÷%]$/.test(key) && lastAnswer && !lastAnswer.includes('C') ? [...lastAnswer] : [];
+    tokens = /^[+−×÷%]$/.test(key) && lastAnswer && !lastAnswer.includes('C')
+      ? (continuationTokens ?? [...lastAnswer]) : [];
+    continuationTokens = null;
     bracketHints = [];
     cursor = tokens.length;
     confirmed = false;
@@ -5897,6 +5880,7 @@ function finishCalculation() {
     const prevAns = confirmed ? previousAnswer : lastAnswer;
     const out = computeDisplayOutput();
     if (!out.text) return;
+    continuationTokens = out.continuation;
     if (!out.vector) {
       previousAnswer = prevAns;
       lastAnswer = out.last || out.text;
@@ -5913,6 +5897,11 @@ function finishCalculation() {
     recordCalculation(out.text, drawAnswer());
     retain();
   } catch (err) {
+    $('exact-answer').hidden = true;
+    $('exact-answer').replaceChildren();
+    $('stash').hidden = true;
+    $('stash').dataset.value = '';
+    $('answer').classList.remove('symbolic');
     $('answer').textContent = err.message;
   }
 }
@@ -7683,7 +7672,7 @@ function renderFunctions(body) {
 
 const projectGitHub='https://github.com/Mayleaves/KongyeCalculator';
 let updateScreen=null,releaseScreen=null,releaseRequest=0;
-let lastUpdateState={phase:'idle',currentVersion:'1.0.6',currentCode:40,downloaded:0,total:0};
+let lastUpdateState={phase:'idle',currentVersion:'1.0.9',currentCode:43,downloaded:0,total:0};
 window.onAppUpdateEvent=event=>{
   if(event.kind==='update'){lastUpdateState=event.state;updateScreen?.(event.state);}
   if(event.kind==='history')releaseScreen?.(event);
@@ -7700,7 +7689,7 @@ function renderAbout(body){
     row.setAttribute('aria-label',title);
     const arrow=element('span');arrow.innerHTML=svgIcon('right');
     const trailing=element('span','about-row-trailing');
-    if(title==='检查更新')trailing.append(element('span','about-version',lastUpdateState.currentVersion||'1.0.6'));
+    if(title==='检查更新')trailing.append(element('span','about-version',lastUpdateState.currentVersion||'1.0.9'));
     trailing.append(arrow);row.append(element('span','',title),trailing);list.append(row);
   }
   wrap.append(list);body.append(wrap);
@@ -7725,7 +7714,7 @@ function showCheckUpdate(){
   const act=(label,run)=>actions.append(button(label,run,'update-action'));
   updateScreen=state=>{
     if(!wrap.isConnected)return;
-    current.textContent='当前版本 '+(state.currentVersion||'1.0.6');
+    current.textContent='当前版本 '+(state.currentVersion||'1.0.9');
     const phase=state.phase||'idle';title.textContent={idle:'检查更新',checking:'正在检查更新',available:'发现新版本',current:'已是最新版本',downloading:'正在下载安装包',ready:'下载完成',cancelled:'下载已取消',error:'检查失败','download-error':'下载未完成'}[phase]||'检查更新';
     message.textContent=state.message||'';
     if(phase==='available')message.textContent='新版本 '+releaseDisplayVersion(state);
@@ -7839,14 +7828,21 @@ function androidBack() {
 
 
 function playBrandSplash() {
-  const splash=$('brand-splash');
-  if(!splash)return;
-  $('brand-icon').innerHTML=buildKongyeAppIconSVG(theme,true,true);
-  splash.classList.add('splash-playing');
-  let timer;
-  const dismiss=()=>{clearTimeout(timer);splash.classList.add('is-hidden');splash.inert=true;setTimeout(()=>splash.remove(),400);};
-  $('skip-brand-splash').onclick=dismiss;
-  timer=setTimeout(dismiss,matchMedia('(prefers-reduced-motion:reduce)').matches?100:1950);
+  const splash = $('brand-splash');
+  if (!splash || document.documentElement.dataset.nativeTheme) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    splash.remove();
+    return;
+  }
+  $('brand-icon').innerHTML = buildKongyeAppIconSVG(theme, true, true);
+  function dismiss() {
+    clearTimeout(timer);
+    splash.inert = true;
+    splash.classList.add('is-hidden');
+    setTimeout(() => splash.remove(), 180);
+  }
+  const timer = setTimeout(dismiss, 1250);
+  $('skip-brand-splash').onclick = dismiss;
 }
 
 // One click deletes once; a held pointer repeats after 400 ms and stops on release/cancel.

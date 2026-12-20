@@ -6,8 +6,8 @@ android {
         applicationId = "com.kongye.calculator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 40
-        versionName = "1.0.6"
+        versionCode = 43
+        versionName = "1.0.9"
         testInstrumentationRunner = providers.gradleProperty("instrumentationRunner")
             .orElse("com.kongye.calculator.GraphDeviceTest").get()
     }

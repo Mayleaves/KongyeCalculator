@@ -1,32 +1,44 @@
 # 空叶计算器
 
-[下载APK](https://github.com/Mayleaves/KongyeCalculator/releases/latest) · [发行版列表](https://github.com/Mayleaves/KongyeCalculator/releases) · [更新日志](CHANGELOG.md)
+空叶计算器是一款离线科学计算器，支持 **Android 8.0 及以上版本**。你可以像在纸上那样输入分数、根式和积分，在同一张图上比较多条函数曲线，也可以代入坐标求解方程。
 
-极简科学计算 · 留白成算。
+**[下载 1.0.9 APK](https://github.com/Mayleaves/KongyeCalculator/releases/download/v1.0.9/KongyeCalculator-1.0.9.apk)**　·　[全部版本](https://github.com/Mayleaves/KongyeCalculator/releases)　·　[更新日志](CHANGELOG.md)　·　[构建指南](docs/BUILD.md)
 
-空叶计算器（KongyeCalculator）是一款离线优先的 Android 科学计算器应用，集所见即所得的 LaTeX 风格数学公式编辑、多函数同坐标系绘图、符号方程求解与多款日常实用计算工具于一体。
+## 界面预览
 
-- 支持 Android 8.0 及以上系统。
-- 应用包名：`com.kongye.calculator`，当前版本：**1.0.5**（build 39）。
-- 所有计算功能完全离线运行，历史记录、变量、自定义函数与设置仅保存在设备本地；仅在用户主动打开「检查更新」或「更新历史」时访问 GitHub Releases。
+<p align="center">
+  <a href="docs/screenshots/calculator.png"><img src="docs/screenshots/calculator.png" width="245" alt="多行计算，依次计算含根式的算式、定积分和平方和"></a>
+  <a href="docs/screenshots/graph.png"><img src="docs/screenshots/graph.png" width="245" alt="深色模式下同一坐标系中的直线、抛物线和圆"></a>
+  <a href="docs/screenshots/solver.png"><img src="docs/screenshots/solver.png" width="245" alt="代入 y = 0 求解二次方程，查看两个根的精确值和小数近似值"></a>
+</p>
 
-## 核心功能
+<p align="center">多行计算　·　函数绘图　·　方程求解</p>
 
-- **所见即所得公式编辑**：采用 Latin Modern Math 数学排版风格，支持分数、高次根式、上下标、任意底对数、微积分与求和/求积模板，以及可点击定位编辑的虚线参数框。
-- **四区连续滚动键盘与导轨切换**：内置基础运算、科学函数、常用变量与经典公式模板四大分区，左侧几何等线导轨一键直达并随滚动高亮，支持自定义键位排列与按键列数。
-- **紧凑编辑工具栏与会话暂存**：键盘上方提供清空、分组换行、光标左右移与退格操作；结果暂存区在无数据时五等分、有数据时六等分，长数字不挤动按钮。
-- **多行方程组与函数绘图**：经典函数模板支持连续追加为多行大括号方程组，同一坐标系可同时绘制多条曲线，每条函数拥有独立配色与显隐开关，支持自由拖动、双指缩放与一键重置。
-- **后台符号求解方程**：支持切换未知量、代入已知坐标值，提供精确分式/符号解与小数近似值；符号计算在后台 Worker 中异步执行，不阻塞界面交互。
-- **数学排版历史记录**：历史记录完整保留分数与多行大括号结构，支持一键回填重新编辑与文本导出；每次重新启动默认以空白算式开始，历史与配置持久保留。
-- **实用工具集**：侧边栏内置分数计算、单位换算、日期计算、世界时间、亲戚称呼计算、自定义函数管理与键位管理。
-- **浅色／暗色主题与动态图标**：支持「水墨极简」浅色与「暗曜墨白」深色主题切换，桌面图标与原生启动页自动联动适配。
-- **应用内检查更新与更新历史**：支持弹窗检测 GitHub Releases 新版本、显示更新内容与下载进度并拉起系统安装，更新历史支持关键词搜索与翻页浏览。
+<details>
+<summary>查看更多截图（分数计算、单位换算与历史记录）</summary>
 
-## 下载与安装
+<p align="center">
+  <a href="docs/screenshots/fraction.png"><img src="docs/screenshots/fraction.png" width="245" alt="分数与乘方混合计算，同时显示精确分数和小数"></a>
+  <a href="docs/screenshots/units.png"><img src="docs/screenshots/units.png" width="245" alt="将半圈换算成 180 度，并查看对应的弧度值"></a>
+  <a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" width="245" alt="历史记录保留分数、求和和积分的数学排版"></a>
+</p>
 
-在 [最新发行版](https://github.com/Mayleaves/KongyeCalculator/releases/latest) 的附件中下载 APK 安装。
+</details>
 
-> 覆盖安装请使用 Releases 中同签名的正式安装包。
+## 主要功能
+
+- **编辑算式**　点选分子、分母、指数或积分上下限直接修改。可以把多行算式放进同一组，分别查看结果。
+- **连续计算**　输入下一个运算符时，屏幕保留当前小计。例如先算 `1 ÷ 3`，按等号后再乘 `3`，仍然得到 `1`。
+- **绘图与求解**　从公式模板进入绘图或求解。可单独显示或隐藏每条曲线，拖动和双指缩放坐标系。求解时可选未知量，查看精确值和小数近似值。
+- **复用结果**　暂存中间结果，或从历史记录中取回带排版的算式继续编辑。历史记录支持导出为文本。
+- **自定义键盘和外观**　可调整键位与列数，切换浅色和深色主题。启动时点按任意位置即可跳过动画。
+- **日常工具**　侧边栏提供分数计算、单位换算、日期计算、世界时间和亲戚称呼查询。
+
+## 安装与更新
+
+当前版本为 **1.0.9（build 43）**，包名为 `com.kongye.calculator`。从 [GitHub Releases](https://github.com/Mayleaves/KongyeCalculator/releases/latest) 下载 APK，按系统提示安装。已有用户可在「关于」中选择「检查更新」，使用同一签名的安装包覆盖升级。
+
+计算可离线完成。历史记录、变量、自定义函数和设置保存在设备本地。重新启动时算式和暂存结果会清空。检查更新、查看更新历史及下载安装包时会连接 GitHub。
 
 ## 从源码构建
 

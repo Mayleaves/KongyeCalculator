@@ -92,10 +92,14 @@ public final class GraphDeviceTest extends Instrumentation {
             }
             for(String theme:new String[]{"light","dark"}){
                 js("setTheme('"+theme+"');return true;");SystemClock.sleep(200);
-                PackageManager pm=getTargetContext().getPackageManager();
-                ComponentName icon=new ComponentName(getTargetContext(),"com.kongye.calculator.Launcher"+(theme.equals("dark")?"Dark":"Light"));
-                int state=pm.getComponentEnabledSetting(icon);
-                check(state==PackageManager.COMPONENT_ENABLED_STATE_ENABLED || theme.equals("light")&&state==0,"Wrong launcher variant "+theme);
+                android.app.ActivityManager tasks=getTargetContext().getSystemService(android.app.ActivityManager.class);
+                android.app.ActivityManager.TaskDescription appearance=tasks.getAppTasks().stream().map(task->task.getTaskInfo())
+                    .filter(task->task.id==activity.getTaskId()).findFirst().get().taskDescription;
+                check(appearance.getPrimaryColor()==android.graphics.Color.parseColor(theme.equals("dark")?"#1C1F27":"#FFFFFF"),"Wrong task theme "+theme);
+                if(android.os.Build.VERSION.SDK_INT>=28) {
+                    int resource=(Integer)android.app.ActivityManager.TaskDescription.class.getMethod("getIconResource").invoke(appearance);
+                    check(resource==(theme.equals("dark")?R.mipmap.ic_launcher_dark:R.mipmap.ic_launcher_light),"Wrong task icon resource "+theme);
+                }
                 result.put(theme+"Icon",true);
             }
             for(String source:new String[]{"y-x","x^2+y^2-4","group"}){

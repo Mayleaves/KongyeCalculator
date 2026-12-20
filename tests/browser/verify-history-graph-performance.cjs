@@ -77,6 +77,84 @@ async function run() {
 
 
 await click('#skip-brand-splash');await pause(200);
+for (const digit of '79+17+5+2') await js('press('+JSON.stringify(digit)+')');
+const completeHistory = await js('JSON.stringify(history)');
+await js("press('+')");
+assert.equal(await answer(), '= 103');
+assert.equal(await js('serializeTokens(tokens)'), '79+17+5+2+');
+assert.equal(await js('cursor === tokens.length && !confirmed'), true);
+assert.equal(await js('JSON.stringify(history)'), completeHistory);
+await js("press('4')");
+assert.equal(await answer(), '= 107');
+await click('#delete');
+assert.equal(await answer(), '= 103');
+for (const op of ['−','×','÷']) {
+  await js('replaceExpression("2+3×4");press('+JSON.stringify(op)+')');
+  assert.equal(await answer(), '= 14');
+}
+await js('replaceExpression("1÷2+")');
+assert.equal(await answer(), '= 0.5');
+assert.equal(await js('document.getElementById("exact-answer").hidden'), false);
+for (const input of ['+', '−', '2×+', '1÷0+']) {
+  await js('replaceExpression('+JSON.stringify(input)+')');
+  assert.equal(await answer(), '');
+}
+console.log('PASS running subtotal, continued input, deletion, exact fraction and history');
+const enter = seq => js("replaceExpression('');[..."+JSON.stringify(seq)+"].forEach(k=>press(k));$('answer').textContent");
+for (const [seq, expected] of [
+  ['0.1+0.2−0.3=', '0'], ['0.3−0.1−0.2','0'], ['1.23+4.56−5.79','0'],
+  ['0.000001÷1000000','1e-12'], ['9999999999999999−9999999999999998','1'],
+  ['1e-350÷2e-350','0.5'], ['9999999999999999<10000000000000000','1'], ['0.1+0.2>0.3','0'],
+  ['10000000000000000+1−10000000000000000','1'], ['9999999999999999','9,999,999,999,999,999'],
+  ['10000000000000000+1=−10000000000000000=','1'], ['999999999999+1=÷2=','500,000,000,000'],
+  ['1÷3=×3=', '1'], ['7÷3=×3=', '7'], ['−1÷3=×3=', '-1'], ['1÷3==+1÷3=×3=', '2'],
+  ['1÷2=+0.1=', '0.6'], ['1÷3=÷2=×6=', '1'], ['(2+3+', '5'],
+  ['2×(3+4+', '14'], ['2×(3+(4+5+', '24'], ['(1÷2+', '0.5']
+]) assert.equal(await enter(seq), '= '+expected, seq);
+assert.equal(await js("$('exact-answer').hidden"),false);
+assert.equal(await js("history.some(h=>h.expression==='(1÷2+)')"),false);
+await js("press('=')");
+assert.equal(await js("$('exact-answer').hidden && !$('exact-answer').textContent && $('stash').hidden && !$('stash').dataset.value"),true);
+await js("savedResults=[];$('stash').click()");
+assert.equal(await js('savedResults.length'),0);
+await js("press('4')");
+assert.equal(await answer(),'= 4.5');
+await enter('1÷3=×3=');
+await js("window.chain=clone(tokens);replaceExpression('7+8');press('=');tokens=clone(window.chain);confirmed=false;drawExpression()");
+assert.equal(await answer(),'= 1');
+await js("calculationOptions.decimals=2");
+assert.equal(await enter('1÷7=×7='),'= 1');
+await js("calculationOptions.decimals=10;calculationOptions.float='scientific'");
+assert.equal(await enter('9999999999999999=−9999999999999998='),'= 1e+0');
+await js("calculationOptions.float='auto'");
+console.log('PASS exact arithmetic, continuation, grouped subtotals and error recovery');
+// Compare the visible caret with the bundled font's bracket, relative to the baseline.
+await js("replaceExpression('55÷30×29');press(')')");
+assert.equal(await js('serializeTokens(tokens)'), '(55÷30×29)');
+const alignment = await js(`(() => {
+  const ctx = document.createElement('canvas').getContext('2d');
+  return [10, 9, 1, 0, 2].map(index => {
+    cursor = index;
+    drawExpression();
+    const caret = document.querySelector('#expression .cursor');
+    const style = getComputedStyle(caret, '::after');
+    const boxHeight = parseFloat(style.height);
+    const scaleY = style.transform === 'none' ? 1 : new DOMMatrix(style.transform).d;
+    const height = boxHeight * scaleY;
+    const bottom = -parseFloat(style.verticalAlign) + (height - boxHeight) / 2;
+    const glyph = index <= 1 ? '(' : ')';
+    ctx.font = '1000px ' + style.fontFamily;
+    const metrics = ctx.measureText(glyph);
+    const scale = parseFloat(style.fontSize) / 1000;
+    return {index, height, bottom, top:bottom-height,
+      glyphTop:-metrics.actualBoundingBoxAscent*scale, glyphBottom:metrics.actualBoundingBoxDescent*scale};
+  });
+})()`);
+for (const {index, height, bottom, top, glyphTop, glyphBottom} of alignment) {
+  if (index === 2) assert(height < glyphBottom - glyphTop, 'Digit caret should stay compact');
+  else assert(Math.abs(top-glyphTop)<0.5 && Math.abs(bottom-glyphBottom)<0.5, 'Bracket caret at '+index);
+}
+console.log('PASS caret on both sides of typed and auto-inserted parentheses');
 const parity=await js('(()=>{const sources=["y-x","x^2+y^2-4","((x-1)/2)^2-((y+2)/3)^2-1","y-(x^2+x)","y-2^x","y-logbase(2,x)","y-root(3,x)","y-sin(x)","y-(abs(x)+sqrt(x))","y-(-x^2)","y-2^-x","y-50%x","y-3!x","y-log10(x)","y-arctan(x)"];let count=0;for(const source of sources){const fn=compileGraphExpression(source);for(const x of [-3,-.5,0,.5,2,30])for(const y of [-2,0,1]){let expected;try{expected=evaluate(source,{x,y});}catch{continue;}const actual=fn(x,y);if(Math.abs(actual-expected)>1e-10*Math.max(1,Math.abs(expected)))throw Error(source+" expected "+expected+" got "+actual);count++;}}return count;})()');
 assert(parity>200);console.log('Numeric compiler parity',parity);
 await js('replaceExpression(String());insertFormulaPreset("k*x+b",true);insertFormulaPreset("a*x^2+b*x+c",true);insertFormulaPreset("a^x",true);history=[{date:"2026/11/25",expression:readableHistoryExpression(),rawTokens:clone(tokens),result:"0；0；1"},{date:"2026/11/25",expression:"1/2",rawTokens:[{key:"a/b",fields:["1","2"]}],result:"0.5",exact:"1/2"},{date:"2026/11/25",expression:"449149123456789",result:"4.4914912346e+14"}];openPage("历史记录");void 0;');

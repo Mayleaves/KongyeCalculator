@@ -19,12 +19,21 @@ class Node {
       remove:(...names)=>names.forEach(n=>this.classList.toggle(n,false))
     };
   }
+  getBoundingClientRect(){return {width:0,height:0};}
+  getContext(){return {measureText:s=>({width:String(s).length*10})};}
   set textContent(v){this._text=String(v); this.children=[];}
   get textContent(){return (this._text||'')+this.children.map(n=>n.textContent).join('');}
   set innerHTML(v){this._html=v;this.children=[];this._text='';}
   get innerHTML(){return this._html||'';}
   append(...nodes){for(let n of nodes){if(typeof n!=='object'){const t=new Node('#text');t.textContent=n;n=t;}n.parentNode=this;n.parentElement=this;this.children.push(n);}}
   appendChild(n){this.append(n);return n;}
+  replaceWith(n){
+    const p=this.parentNode;
+    if(!p)return;
+    p.children.splice(p.children.indexOf(this),1,n);
+    n.parentNode=n.parentElement=p;
+    this.parentNode=this.parentElement=null;
+  }
   replaceChildren(...nodes){this._text='';this.children=[];this.append(...nodes);}
   get firstElementChild(){return this.children[0];}
   get lastChild(){return this.children.at(-1);}
@@ -66,11 +75,14 @@ document={body,documentElement:new Node('html'),readyState:'loading',activeEleme
   getElementById:id=>ids.get(id),createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),
   querySelectorAll:s=>body.querySelectorAll(s),querySelector:s=>body.querySelector(s),addEventListener(){}};
 const local=new Map();
-const context=vm.createContext({document,window:{addEventListener(){}},navigator:{},console,
+const context=vm.createContext({document,window:{addEventListener(){}},navigator:{},console,performance,
+  getComputedStyle:()=>({getPropertyValue:()=>'serif',fontSize:'22px',font:'22px serif'}),
   setTimeout,clearTimeout,setInterval,clearInterval,structuredClone,ResizeObserver:class{observe(){}},
   Event:class{constructor(type){this.type=type;}},
   localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)}});
-const script=html.split('<script>')[1].split('</script>')[0];
+const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  .map(match => match[1]).find(source => source.includes('function bootApp('));
+assert.ok(script, 'Calculator application script not found');
 new vm.Script(script).runInContext(context);
 const run=s=>vm.runInContext(s,context);
 let checks=0;
@@ -101,7 +113,7 @@ for(const key of ['∫','f′','ellipse']){
 reset();press('log₁₀');same(ids.get('expression').querySelector('sub').textContent,'10','log base is semantic subscript');
 reset();press('log₂');same(ids.get('expression').querySelector('sub').textContent,'2','log2 base is subscript');
 reset();press('mod');
-same(ids.get('expression').querySelector('.math-call').textContent,'mod,','mod name and argument separator');
+same(ids.get('expression').querySelector('.math-call').textContent,'mod(,)','mod name, parentheses and argument separator');
 press('1');press('7');run('moveCursor(1)');press('5');same(ids.get('answer').textContent,'= 2','two fields entered using keypad and next');
 run('moveCursor(1)');same(run('formulaField'),null,'next exits template');
 run('moveCursor(-1)');same(run('formulaField.value'),'5','previous enters last parameter');
@@ -126,8 +138,8 @@ reset();run(`tokens=[{key:'∫',fields:['x']}];drawExpression()`);check(ids.get(
 reset();run(`tokens=[{key:'f′',fields:['x^2']}];drawExpression()`);check(ids.get('answer').textContent.includes('2x'),'derivative display');
 reset();run(`tokens=[{key:'ellipse',fields:['0','0','4','1']}];cursor=1;drawExpression();
   renderEllipseTool=(mode,token)=>{globalThis.ellipseAction=mode+':'+token.key;};`);
-ids.get('formula-actions').children[0].click();same(run('ellipseAction'),'绘制图象:ellipse','ellipse graph action resolves current expression');
-ids.get('formula-actions').children[1].click();same(run('ellipseAction'),'求解方程:ellipse','ellipse solve action resolves current expression');
+ids.get('formula-actions').children[1].click();same(run('ellipseAction'),'绘制图象:ellipse','ellipse graph action resolves current expression');
+ids.get('formula-actions').children[0].click();same(run('ellipseAction'),'求解方程:ellipse','ellipse solve action resolves current expression');
 for(let category=0;category<3;category++){
   const keys=run(`defaultKeys[${category}]`);
   for(const key of keys){const tile=run(`paintKey(${JSON.stringify(key)},${category})`);check(Boolean(tile),key+' key renderer');}
@@ -136,6 +148,6 @@ check(/\.stage\s*\{[^}]*width: 100%;/.test(html),'stage fills screen');
 check(/\.home-card-shell\s*\{[^}]*padding: 0;/.test(html),'no outer home padding');
 check(/\.page\s*\{[^}]*border-radius: 0;[^}]*border: 0;/.test(html),'no outer page frame');
 check(/\.drawer-header\s*\{[^}]*padding: 2px 0 12px;/.test(html),'drawer title no close-button spacer');
-check(/\.stage\[data-drawer="open"\] \.menu-toggle\s*\{[^}]*translateX\(var\(--push-offset\)\)/.test(html),'toggle follows foreground header');
+check(/\.stage\[data-drawer="open"\]:not\(\[data-utility="open"\]\) #open-drawer\s*\{left:calc\(var\(--nav-inset\) \+ var\(--push-offset\)\);transform:none;/.test(html),'toggle follows foreground header');
 check(!/text-overflow: ellipsis/.test(html.split('#reuse {')[1].split('}')[0]),'saved preview has no width-based ellipsis');
 console.log(`PASS: ${checks} formula, serialization, keypad, history, saved-value and static style checks. Browser geometry and Android emulator were not tested.`);

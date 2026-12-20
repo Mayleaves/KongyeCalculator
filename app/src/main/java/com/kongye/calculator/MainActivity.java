@@ -3,8 +3,6 @@ package com.kongye.calculator;
 import android.app.Activity;
 import android.app.UiModeManager;
 import android.content.Intent;
-import android.content.ComponentName;
-import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -47,6 +45,19 @@ public final class MainActivity extends Activity {
     private AppUpdates updates;
 
     @Override protected void onCreate(Bundle state) {
+        if (!getComponentName().getClassName().equals(MainActivity.class.getName())) {
+            super.onCreate(state);
+            // Keep desktop aliases mapped to the real calculator for launcher return animations,
+            // but hand task ownership to a stable component before any alias can be disabled.
+            if (isTaskRoot()) {
+                // A standard launch is intentional: CLEAR_TOP/SINGLE_TOP may resolve an alias
+                // back to this same instance instead of creating the canonical activity.
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setClass(this, MainActivity.class));
+            }
+            finish();
+            return;
+        }
         SharedPreferences previous = getSharedPreferences("calculator", MODE_PRIVATE);
         appearance = getSharedPreferences("calculator_shell", MODE_PRIVATE);
         boolean systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -156,7 +167,7 @@ public final class MainActivity extends Activity {
     }
 
     private void applyStartupTheme(boolean dark) {
-        appearance.edit().putBoolean("dark", dark).apply();
+        CalculatorApplication.requestIconSync(this, dark);
         if (Build.VERSION.SDK_INT >= 31) {
             UiModeManager manager = getSystemService(UiModeManager.class);
             if (manager != null) manager.setApplicationNightMode(
@@ -164,34 +175,11 @@ public final class MainActivity extends Activity {
         }
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
             Color.parseColor(dark ? "#1C1F27" : "#FFFFFF")));
-        syncLauncherIcon(dark);
-    }
-
-    private void syncLauncherIcon(boolean dark) {
-        PackageManager manager = getPackageManager();
-        ComponentName light = new ComponentName(this, getPackageName() + ".LauncherLight");
-        ComponentName night = new ComponentName(this, getPackageName() + ".LauncherDark");
-        int lightState = manager.getComponentEnabledSetting(light);
-        int darkState = manager.getComponentEnabledSetting(night);
-        boolean lightEnabled = lightState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-            || lightState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
-        boolean darkEnabled = darkState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
-        if (lightEnabled == !dark && darkEnabled == dark) return;
-        int enabled = PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
-        int disabled = PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-        if (Build.VERSION.SDK_INT >= 33) {
-            manager.setComponentEnabledSettings(List.of(
-                new PackageManager.ComponentEnabledSetting(light, dark ? disabled : enabled, PackageManager.DONT_KILL_APP),
-                new PackageManager.ComponentEnabledSetting(night, dark ? enabled : disabled, PackageManager.DONT_KILL_APP)));
-        } else {
-            manager.setComponentEnabledSetting(dark ? night : light, enabled, PackageManager.DONT_KILL_APP);
-            manager.setComponentEnabledSetting(dark ? light : night, disabled, PackageManager.DONT_KILL_APP);
-        }
     }
 
     @Override public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
-        updateSystemBars(appearance.getBoolean("dark", false));
+        if (appearance != null) updateSystemBars(appearance.getBoolean("dark", false));
     }
 
     private void updateSystemBars(boolean dark) {
@@ -199,6 +187,7 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
         getWindow().getDecorView().setBackgroundColor(background);
+        CalculatorTaskAppearance.apply(this, dark);
         getWindow().getDecorView().setSystemUiVisibility(dark ? 0
             : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
@@ -220,8 +209,6 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (updates != null) updates.resume();
-        if (web != null) web.evaluateJavascript(
-            "if(typeof clearTemporaryResults === 'function') clearTemporaryResults()", null);
     }
 
     @Override protected void onPause() {
