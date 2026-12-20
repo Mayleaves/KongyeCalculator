@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 空叶计算器 1.0.9 -->
+<!-- 空叶计算器 1.0.10 -->
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -15,7 +15,7 @@ try {
  root.dataset.theme=(nativeTheme||stored?.theme)==='dark'?'dark':'light';
 } catch (_) {}
 </script>
-<title>空叶计算器 · 1.0.9</title>
+<title>空叶计算器 · 1.0.10</title>
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:,">
 <style>
 /* 浅色「水墨极简」与深色「暗曜墨白」。 */
@@ -465,11 +465,13 @@ button:disabled { opacity: 0.28; cursor: default; }
 }
 .expression-group {
   position: relative;
-  padding-left: 1.08em;
+  padding-left: 1.25em;
   max-width: 100%;
 }
-.group-brace { position: absolute; inset: 2px auto auto 0; width: .82em; height: calc(100% - 4px); overflow: visible; }
-.group-brace path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.group-brace {
+  position:absolute; top:.22em; left:0; width:.97em; height:calc(100% - .44em);
+  fill:currentColor; pointer-events:none;
+}
 .group-rows { display: grid; gap: 4px; min-width: 0; }
 .group-row { display: flex; flex-wrap: wrap; align-items: center; min-height: 34px; gap: 2px; cursor: text; }
 .group-empty { width: .75em; height: 1.1em; border: 1px dashed var(--slot-border); border-radius: 3px; }
@@ -2779,11 +2781,10 @@ input[type="checkbox"] {
 :root[data-theme="dark"] .edit-tools {background:#303543;border-color:#242834;}
 :root[data-theme="dark"] .edit-tools :is(.icon,#reuse) {color:#fff;}
 .history-math .expression-group {
-  display:inline-flex;position:relative;align-items:stretch;padding:0;max-width:none;
-  vertical-align:middle;gap:.2em;
+  display:inline-flex;vertical-align:middle;padding-left:1.15em;max-width:none;
 }
 .history-math .expression-group>.group-brace {
-  position:static;inset:auto;flex:0 0 .8em;width:.8em;height:auto;align-self:stretch;
+  top:0;width:.9em;height:100%;
 }
 .history-math .expression-group>.group-rows {display:grid;text-align:left;gap:4px;}
 .history-math .expression-group .history-math-row {overflow:visible;}
@@ -2898,7 +2899,7 @@ input[type="checkbox"] {
       <div class="drawer-header">
         <span class="drawer-logo" id="drawer-logo" aria-hidden="true"></span>
         <h2>空叶计算器</h2>
-        <span class="drawer-version">1.0.9</span>
+        <span class="drawer-version">1.0.10</span>
       </div>
       <nav class="drawer-menu" id="navigation" aria-label="工具"></nav>
     </section>
@@ -4656,6 +4657,34 @@ document.addEventListener('selectionchange',() => {
   if (input?.matches('#expression .formula-input')) drawNestedSlot(input);
 });
 
+// Keep the hooks and cusp in a fixed 64-unit profile. Only the straight stems grow.
+const groupBraceObserver = new ResizeObserver(entries => {
+  for (const {target, contentRect: {width, height}} of entries) {
+    if (!target.isConnected) {
+      groupBraceObserver.unobserve(target);
+      continue;
+    }
+    if (!width || !height) continue;
+    // Short groups shrink the whole shape, leaving space between the three bends.
+    const h = Math.max(248, 64 * height / width);
+    const mid = h / 2;
+    target.setAttribute('viewBox', `0 0 64 ${h}`);
+    target.firstElementChild.setAttribute('d', `
+      M64 0 C34 0 26 13 26 44 V${mid - 36}
+      c0 22 -4 30 -26 32.5 v7 c22 2.5 26 10.5 26 32.5
+      V${h - 44} c0 31 8 44 38 44 v-8 c-22 0 -27.5 -9 -27.5 -36
+      V${mid + 35} c0 -23 -6 -32 -26 -35 c20 -3 26 -12 26 -35
+      V44 C36.5 17 42 8 64 8 Z`);
+  }
+});
+
+function groupBrace() {
+  const brace = svgShape('svg', {class:'group-brace', preserveAspectRatio:'xMaxYMid meet', 'aria-hidden':'true'});
+  brace.append(svgShape('path', {}));
+  groupBraceObserver.observe(brace);
+  return brace;
+}
+
 function drawExpression(savePreview = false) {
   const display = $('expression');
   $('readout-box').dataset.confirmed = String(confirmed);
@@ -4667,12 +4696,10 @@ function drawExpression(savePreview = false) {
   if (tokens.includes('\n')) {
     const group = element('div','expression-group');
     group.setAttribute('aria-label','大括号分组');
-    const brace = svgShape('svg',{class:'group-brace',viewBox:'0 0 24 80',preserveAspectRatio:'none','aria-hidden':'true'});
-    brace.append(svgShape('path',{d:'M22 2h-2c-7 0-9 5-9 11v14c0 8-3 13-9 13 6 0 9 5 9 13v14c0 6 2 11 9 11h2','vector-effect':'non-scaling-stroke'}));
     rows = element('div','group-rows');
     row = element('div','group-row');
     rows.append(row);
-    group.append(brace,rows);
+    group.append(groupBrace(),rows);
     display.append(group);
   }
 
@@ -6215,9 +6242,7 @@ function historyMathExpression(entry) {
   let parent=display;
   if(record.includes('\n')) {
     const group=element('span','expression-group');
-    const brace=svgShape('svg',{class:'group-brace',viewBox:'0 0 24 80',preserveAspectRatio:'none','aria-hidden':'true'});
-    brace.append(svgShape('path',{d:'M22 2h-2c-7 0-9 5-9 11v14c0 8-3 13-9 13 6 0 9 5 9 13v14c0 6 2 11 9 11h2','vector-effect':'non-scaling-stroke'}));
-    parent=element('span','group-rows');group.append(brace,parent);display.append(group);
+    parent=element('span','group-rows');group.append(groupBrace(),parent);display.append(group);
   }
   let row=element('span','history-math-row');parent.append(row);
   let text='';
@@ -7672,7 +7697,7 @@ function renderFunctions(body) {
 
 const projectGitHub='https://github.com/Mayleaves/KongyeCalculator';
 let updateScreen=null,releaseScreen=null,releaseRequest=0;
-let lastUpdateState={phase:'idle',currentVersion:'1.0.9',currentCode:43,downloaded:0,total:0};
+let lastUpdateState={phase:'idle',currentVersion:'1.0.10',currentCode:44,downloaded:0,total:0};
 window.onAppUpdateEvent=event=>{
   if(event.kind==='update'){lastUpdateState=event.state;updateScreen?.(event.state);}
   if(event.kind==='history')releaseScreen?.(event);
@@ -7689,7 +7714,7 @@ function renderAbout(body){
     row.setAttribute('aria-label',title);
     const arrow=element('span');arrow.innerHTML=svgIcon('right');
     const trailing=element('span','about-row-trailing');
-    if(title==='检查更新')trailing.append(element('span','about-version',lastUpdateState.currentVersion||'1.0.9'));
+    if(title==='检查更新')trailing.append(element('span','about-version',lastUpdateState.currentVersion||'1.0.10'));
     trailing.append(arrow);row.append(element('span','',title),trailing);list.append(row);
   }
   wrap.append(list);body.append(wrap);
@@ -7714,7 +7739,7 @@ function showCheckUpdate(){
   const act=(label,run)=>actions.append(button(label,run,'update-action'));
   updateScreen=state=>{
     if(!wrap.isConnected)return;
-    current.textContent='当前版本 '+(state.currentVersion||'1.0.9');
+    current.textContent='当前版本 '+(state.currentVersion||'1.0.10');
     const phase=state.phase||'idle';title.textContent={idle:'检查更新',checking:'正在检查更新',available:'发现新版本',current:'已是最新版本',downloading:'正在下载安装包',ready:'下载完成',cancelled:'下载已取消',error:'检查失败','download-error':'下载未完成'}[phase]||'检查更新';
     message.textContent=state.message||'';
     if(phase==='available')message.textContent='新版本 '+releaseDisplayVersion(state);

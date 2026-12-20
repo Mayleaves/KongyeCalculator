@@ -2,12 +2,12 @@
 
 空叶计算器是一款离线科学计算器，支持 **Android 8.0 及以上版本**。你可以像在纸上那样输入分数、根式和积分，在同一张图上比较多条函数曲线，也可以代入坐标求解方程。
 
-**[下载 1.0.9 APK](https://github.com/Mayleaves/KongyeCalculator/releases/download/v1.0.9/KongyeCalculator-1.0.9.apk)**　·　[全部版本](https://github.com/Mayleaves/KongyeCalculator/releases)　·　[更新日志](CHANGELOG.md)　·　[构建指南](docs/BUILD.md)
+**[下载 1.0.10 APK](https://github.com/Mayleaves/KongyeCalculator/releases/download/v1.0.10/KongyeCalculator-1.0.10.apk)**　·　[全部版本](https://github.com/Mayleaves/KongyeCalculator/releases)　·　[更新日志](CHANGELOG.md)　·　[构建指南](docs/BUILD.md)
 
 ## 界面预览
 
 <p align="center">
-  <a href="docs/screenshots/calculator.png"><img src="docs/screenshots/calculator.png" width="245" alt="多行计算，依次计算含根式的算式、定积分和平方和"></a>
+  <a href="docs/screenshots/calculator.png"><img src="docs/screenshots/calculator.png" width="245" alt="用大括号分组的三行算式，包含分数、根式、定积分和求和"></a>
   <a href="docs/screenshots/graph.png"><img src="docs/screenshots/graph.png" width="245" alt="深色模式下同一坐标系中的直线、抛物线和圆"></a>
   <a href="docs/screenshots/solver.png"><img src="docs/screenshots/solver.png" width="245" alt="代入 y = 0 求解二次方程，查看两个根的精确值和小数近似值"></a>
 </p>
@@ -20,7 +20,7 @@
 <p align="center">
   <a href="docs/screenshots/fraction.png"><img src="docs/screenshots/fraction.png" width="245" alt="分数与乘方混合计算，同时显示精确分数和小数"></a>
   <a href="docs/screenshots/units.png"><img src="docs/screenshots/units.png" width="245" alt="将半圈换算成 180 度，并查看对应的弧度值"></a>
-  <a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" width="245" alt="历史记录保留分数、求和和积分的数学排版"></a>
+  <a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" width="245" alt="历史记录保留多行算式的大括号和数学排版"></a>
 </p>
 
 </details>
@@ -36,7 +36,7 @@
 
 ## 安装与更新
 
-当前版本为 **1.0.9（build 43）**，包名为 `com.kongye.calculator`。从 [GitHub Releases](https://github.com/Mayleaves/KongyeCalculator/releases/latest) 下载 APK，按系统提示安装。已有用户可在「关于」中选择「检查更新」，使用同一签名的安装包覆盖升级。
+当前版本为 **1.0.10（build 44）**，包名为 `com.kongye.calculator`。从 [GitHub Releases](https://github.com/Mayleaves/KongyeCalculator/releases/latest) 下载 APK，按系统提示安装。已有用户可在「关于」中选择「检查更新」，使用同一签名的安装包覆盖升级。
 
 计算可离线完成。历史记录、变量、自定义函数和设置保存在设备本地。重新启动时算式和暂存结果会清空。检查更新、查看更新历史及下载安装包时会连接 GitHub。
 

@@ -216,16 +216,43 @@ final class MathEditorView extends View {
         }
     }
 
+    // Match the WebView's filled brace. The hooks and cusp keep their proportions.
+    private static Path groupBrace(float height) {
+        float mid = height / 2;
+        Path path = new Path();
+        path.moveTo(64, 0);
+        path.cubicTo(34, 0, 26, 13, 26, 44);
+        path.lineTo(26, mid - 36);
+        path.rCubicTo(0, 22, -4, 30, -26, 32.5f);
+        path.rLineTo(0, 7);
+        path.rCubicTo(22, 2.5f, 26, 10.5f, 26, 32.5f);
+        path.lineTo(26, height - 44);
+        path.rCubicTo(0, 31, 8, 44, 38, 44);
+        path.rLineTo(0, -8);
+        path.rCubicTo(-22, 0, -27.5f, -9, -27.5f, -36);
+        path.lineTo(36.5f, mid + 35);
+        path.rCubicTo(0, -23, -6, -32, -26, -35);
+        path.rCubicTo(20, -3, 26, -12, 26, -35);
+        path.lineTo(36.5f, 44);
+        path.cubicTo(36.5f, 17, 42, 8, 64, 8);
+        path.close();
+        return path;
+    }
+
     private Tile group(MathDocument.Box node,float size){
         List<Tile> rows=new ArrayList<>();float width=0,height=0,gap=size*.23f;
         for(MathDocument.Field field:node.fields){Tile row=field(field,size);rows.add(row);width=Math.max(width,row.width);height+=row.height+gap;}
-        final float h=height-gap, lead=size*.8f;
+        final float h=height-gap, lead=size*1.12f;
+        float scale = Math.min(size * .9f / 64, h / 248);
+        Path brace = groupBrace(h / scale);
         return new Tile(lead+width+size*.25f,h,(c,x,y)->{
-            float start=x+size*.12f, stem=x+size*.30f, tip=x+size*.59f, mid=y+h/2;
-            Path p=new Path();p.moveTo(tip,y);p.quadTo(stem,y,stem,y+size*.20f);
-            p.lineTo(stem,mid-size*.20f);p.quadTo(stem,mid,start,mid);
-            p.quadTo(stem,mid,stem,mid+size*.20f);p.lineTo(stem,y+h-size*.20f);p.quadTo(stem,y+h,tip,y+h);
-            stroke(c,p,ink,1.6f*unit);
+            c.save();
+            c.translate(x + size * .9f - 64 * scale, y);
+            c.scale(scale, scale);
+            pen.setStyle(Paint.Style.FILL);
+            pen.setColor(ink);
+            c.drawPath(brace, pen);
+            c.restore();
             for(Tile line:rows){line.draw(c,x+lead,y);y+=line.height+gap;}
         });
     }

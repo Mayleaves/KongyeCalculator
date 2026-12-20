@@ -155,6 +155,35 @@ for (const {index, height, bottom, top, glyphTop, glyphBottom} of alignment) {
   else assert(Math.abs(top-glyphTop)<0.5 && Math.abs(bottom-glyphBottom)<0.5, 'Bracket caret at '+index);
 }
 console.log('PASS caret on both sides of typed and auto-inserted parentheses');
+async function checkGroupBrace(selector) {
+  const geometry = await js(`(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const group = document.querySelector(${JSON.stringify(selector)});
+    const path = group.querySelector('.group-brace path');
+    const shape = path.getBoundingClientRect();
+    const rows = group.querySelector('.group-rows').getBoundingClientRect();
+    const scale = path.getScreenCTM();
+    return {
+      height: shape.height, gap: rows.left - shape.right,
+      centerOffset: (shape.top + shape.bottom - rows.top - rows.bottom) / 2,
+      scaleX: scale.a, scaleY: scale.d
+    };
+  })()`);
+  assert(geometry.height > 0 && geometry.gap > 0, 'Brace must be visible and clear of the formulas');
+  assert(Math.abs(geometry.centerOffset) < 1, 'Brace must center on the row group');
+  assert(Math.abs(geometry.scaleX - geometry.scaleY) < .001, 'Brace hooks must scale uniformly');
+  return geometry;
+}
+await js('replaceExpression([...("12+8\\n21÷3")])');
+const shortBrace = await checkGroupBrace('#expression .expression-group');
+await js('replaceExpression([...("13+29\\n45×6\\n128÷8\\n144−25\\n25×4\\n36÷3")])');
+const longBrace = await checkGroupBrace('#expression .expression-group');
+assert(longBrace.height > shortBrace.height * 2);
+await js('document.querySelector("#expression .group-row").style.minHeight="90px"');
+const resizedBrace = await checkGroupBrace('#expression .expression-group');
+assert(resizedBrace.height > longBrace.height + 40);
+assert(Math.abs(resizedBrace.scaleX - longBrace.scaleX) < .001, 'Only the straight stems should grow');
+console.log('PASS short, tall and dynamically resized formula braces');
 const parity=await js('(()=>{const sources=["y-x","x^2+y^2-4","((x-1)/2)^2-((y+2)/3)^2-1","y-(x^2+x)","y-2^x","y-logbase(2,x)","y-root(3,x)","y-sin(x)","y-(abs(x)+sqrt(x))","y-(-x^2)","y-2^-x","y-50%x","y-3!x","y-log10(x)","y-arctan(x)"];let count=0;for(const source of sources){const fn=compileGraphExpression(source);for(const x of [-3,-.5,0,.5,2,30])for(const y of [-2,0,1]){let expected;try{expected=evaluate(source,{x,y});}catch{continue;}const actual=fn(x,y);if(Math.abs(actual-expected)>1e-10*Math.max(1,Math.abs(expected)))throw Error(source+" expected "+expected+" got "+actual);count++;}}return count;})()');
 assert(parity>200);console.log('Numeric compiler parity',parity);
 await js('replaceExpression(String());insertFormulaPreset("k*x+b",true);insertFormulaPreset("a*x^2+b*x+c",true);insertFormulaPreset("a^x",true);history=[{date:"2026/11/25",expression:readableHistoryExpression(),rawTokens:clone(tokens),result:"0；0；1"},{date:"2026/11/25",expression:"1/2",rawTokens:[{key:"a/b",fields:["1","2"]}],result:"0.5",exact:"1/2"},{date:"2026/11/25",expression:"449149123456789",result:"4.4914912346e+14"}];openPage("历史记录");void 0;');
@@ -162,6 +191,7 @@ await pause(150);
 const bounds=await js('(()=>{const group=document.querySelector(".history-math .expression-group"),rows=group.querySelector(".group-rows").getBoundingClientRect(),brace=group.querySelector(".group-brace").getBoundingClientRect(),equal=group.parentElement.querySelector(".history-equals").getBoundingClientRect();return {brace:[brace.x,brace.right,brace.top,brace.bottom],rows:[rows.x,rows.right,rows.top,rows.bottom],equal:[equal.x,equal.right]};})()');
 assert(bounds.brace[1]<=bounds.rows[0]);assert(bounds.equal[0]>=bounds.rows[1]);
 assert(Math.abs(bounds.brace[2]-bounds.rows[2])<2);assert(Math.abs(bounds.brace[3]-bounds.rows[3])<2);
+await checkGroupBrace('.history-math .expression-group');
 for(const theme of ['light','dark']){await js('setTheme('+JSON.stringify(theme)+')');await shot('history-group-fixed-'+theme+'.png');}
 await click('#back');
 for(const width of [360,412,480]){
